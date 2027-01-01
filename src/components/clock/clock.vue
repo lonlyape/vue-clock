@@ -8,7 +8,6 @@ export default {
 	name: 'vueClock',
 	data() {
 		return {
-			clockBoxStyle: {},
 			canvas: {},
 			context: {},
 			timeAngle: {},
@@ -120,6 +119,13 @@ export default {
 		},
 	},
 	computed: {
+		clockBoxStyle() {
+			const size = value => value !== '' && Number.isFinite(Number(value)) ? Number(value) + 'px' : value;
+			return {
+				width: size(this.width),
+				height: size(this.height)
+			}
+		},
 		drawOption() {
 			var time = {
 				...this.defOption.time,
@@ -234,7 +240,10 @@ export default {
 		//画
 		draw() {
 			this.clear();
-			this.setNumberValue(this.drawOption, this.drawOption, this.canvas.width - 6, this.drawOption.border.width);
+			const width = this.drawOption.border.type === 'circle'
+				? Math.min(this.canvas.width, this.canvas.height)
+				: this.canvas.width;
+			this.setNumberValue(this.drawOption, this.drawOption, Math.max(0, width - 6), this.drawOption.border.width);
 			this.drawBackground();
 			this.drawBorder();
 			this.drawDial();
@@ -243,26 +252,14 @@ export default {
 		},
 		//清除
 		clear() {
-			this.context.clearRect(0, 0, this.canvas.width, this.canvas.width);
+			this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
 		},
 		//设置大小
 		setClockBoxStyle() {
-			var obj = {}
-			if (this.width !== '' && !/%$/.test(this.width)) {
-				obj.width = Number(this.width) + 'px';
-			} else {
-				obj.width = this.width;
-			}
-			if (this.height === '') {
-				if (this.width === '' || /%$/.test(this.width)) {
-					obj.height = this.$el.clientWidth + 'px';
-					this.clockBoxStyle = obj;
-				} else {
-					obj.height = this.width;
-				}
-			}
 			this.canvas.width = this.$el.clientWidth;
-			this.canvas.height = Number(obj.height.split('px')[0]);
+			this.canvas.height = this.height === '' || this.height === 'auto'
+				? this.canvas.width
+				: this.$el.clientHeight;
 		},
 		//画边框
 		drawBorder() {
